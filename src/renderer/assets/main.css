@@ -30,7 +30,41 @@ body {
 
 .actions {
   display: flex;
+  align-items: center;
   margin-left: auto;
+}
+
+.update {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  margin-right: 8px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font: inherit;
+  cursor: default;
+  -webkit-app-region: no-drag;
+}
+
+.update[hidden] {
+  display: none;
+}
+
+.update:hover {
+  background: var(--caption-hover);
+}
+
+.update:active {
+  background: var(--caption-pressed);
+}
+
+.update:disabled {
+  background: rgba(255, 255, 255, 0.08);
+  opacity: 0.6;
 }
 
 .divider {

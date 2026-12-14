@@ -7,6 +7,7 @@ import icon from '../../resources/icon.png?asset';
 import { setupPermissions } from './settings/permissions/permissions';
 import { setupOthers } from './settings/others';
 import { setupNotifications } from './notifications';
+import { setupUpdater } from './updater';
 import { createPermissionsMenu } from './settings/permissions/permissionsMenu';
 import { createPermissionPrompt } from './settings/permissions/permissionPrompt';
 import { focusWindow, isAppUrl, loadPage, openExternally } from './utils';
@@ -123,6 +124,7 @@ function createWindow(): BrowserWindow {
       openMenu(right, bottom);
     }
   });
+  setupUpdater(mainWindow);
   loadPage(mainWindow.webContents, 'index.html');
   return mainWindow;
 }

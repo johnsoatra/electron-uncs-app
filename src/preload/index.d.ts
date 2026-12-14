@@ -4,6 +4,12 @@ declare global {
       openMenu: (right: number, bottom: number) => void;
       onMenuOpen: (callback: (open: boolean) => void) => void;
     };
+    updater: {
+      onState: (
+        callback: (state: { status: string; version: string; percent: number }) => void,
+      ) => void;
+      install: () => void;
+    };
     permissionsMenu: {
       onState: (callback: (state: Record<string, boolean>) => void) => void;
       toggle: (key: string) => void;
