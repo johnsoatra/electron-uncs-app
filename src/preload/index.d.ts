@@ -10,6 +10,10 @@ declare global {
       reset: () => void;
       close: () => void;
     };
+    permissionPrompt: {
+      onShow: (callback: (host: string, keys: string[]) => void) => void;
+      answer: (choice: 'allow' | 'block' | 'dismiss') => void;
+    };
   }
 }
 

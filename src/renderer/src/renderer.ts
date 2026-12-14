@@ -1,4 +1,4 @@
-const menuButton = document.getElementById('permissions') as HTMLButtonElement;
+const menuButton = document.getElementById('settings') as HTMLButtonElement;
 
 menuButton.addEventListener('click', () => {
   const { right, bottom } = menuButton.getBoundingClientRect();

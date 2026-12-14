@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Permission request</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    />
+    <link href="./assets/prompt.css" type="text/css" rel="stylesheet" />
+  </head>
+
+  <body>
+    <div class="prompt" role="alertdialog" aria-labelledby="host" aria-describedby="what">
+      <div class="head">
+        <span id="host" class="host"></span>
+        <button id="dismiss" class="close" type="button" aria-label="Close">
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 12 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M1.5 1.5l9 9M10.5 1.5l-9 9" />
+          </svg>
+        </button>
+      </div>
+      <div class="what">
+        <img class="icon" data-key="camera" src="./assets/menu/camera.png" alt="" hidden />
+        <img class="icon" data-key="microphone" src="./assets/menu/microphone.png" alt="" hidden />
+        <span id="what"></span>
+      </div>
+      <div class="actions">
+        <button id="allow" class="allow" type="button">Allow</button>
+        <button id="block" class="block" type="button">Block</button>
+      </div>
+    </div>
+    <script type="module" src="./src/prompt.ts"></script>
+  </body>
+</html>

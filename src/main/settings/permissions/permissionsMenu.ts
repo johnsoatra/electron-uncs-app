@@ -1,20 +1,19 @@
 import { join } from 'path';
 import { BrowserWindow, ipcMain, screen } from 'electron';
-import { is } from '@electron-toolkit/utils';
+import CONFIG from '../../../constants/config';
 import { PERMISSION_KEYS, Permissions, PermissionsStore } from './permissions';
-
-const MENU_WIDTH = 240;
-const MENU_HEIGHT = 179;
-const REOPEN_GUARD_MS = 300;
+import { OTHER_KEYS, Others, OthersStore } from '../others';
+import { loadPage } from '../../utils';
 
 export function createPermissionsMenu(
   mainWindow: BrowserWindow,
   store: PermissionsStore,
+  others: OthersStore,
 ): (right: number, bottom: number) => void {
   const popup = new BrowserWindow({
     parent: mainWindow,
-    width: MENU_WIDTH,
-    height: MENU_HEIGHT,
+    width: CONFIG.MENU_WIDTH,
+    height: CONFIG.MENU_HEIGHT,
     show: false,
     frame: false,
     resizable: false,
@@ -48,7 +47,13 @@ export function createPermissionsMenu(
     setOpen(false);
     if (refocus && wasFocused) mainWindow.focus();
   };
-  const pushState = (): void => popup.webContents.send('permissions:state', store.get());
+  const pushState = (): void => {
+    if (!popup.isDestroyed()) {
+      popup.webContents.send('permissions:state', { ...store.get(), ...others.get() });
+    }
+  };
+  store.subscribe(pushState);
+  others.subscribe(pushState);
   const listen = (channel: string, handler: (key: unknown) => void): void => {
     ipcMain.removeAllListeners(channel);
     ipcMain.on(channel, (event, key) => {
@@ -56,15 +61,12 @@ export function createPermissionsMenu(
     });
   };
   listen('permissions:toggle', (key) => {
-    if (PERMISSION_KEYS.includes(key as keyof Permissions)) {
-      store.toggle(key as keyof Permissions);
-      pushState();
-    }
+    if (PERMISSION_KEYS.includes(key as keyof Permissions)) store.toggle(key as keyof Permissions);
+    else if (OTHER_KEYS.includes(key as keyof Others)) others.toggle(key as keyof Others);
     hide(true);
   });
   listen('permissions:reset', () => {
     store.reset();
-    pushState();
     hide(true);
   });
   listen('permissions:close', () => hide(true));
@@ -75,26 +77,22 @@ export function createPermissionsMenu(
   popup.webContents.on('did-finish-load', pushState);
   popup.webContents.on('will-navigate', (event) => event.preventDefault());
   popup.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-    popup.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/menu.html`);
-  } else {
-    popup.loadFile(join(__dirname, '../renderer/menu.html'));
-  }
+  loadPage(popup.webContents, 'menu.html');
   return (right, bottom) => {
     if (popup.isDestroyed() || popup.webContents.isLoading()) return;
-    if (Date.now() - hiddenAt < REOPEN_GUARD_MS) return;
+    if (Date.now() - hiddenAt < CONFIG.REOPEN_GUARD_MS) return;
     const { x, y } = mainWindow.getContentBounds();
-    const wanted = { x: Math.round(x + right - MENU_WIDTH), y: Math.round(y + bottom) };
+    const wanted = { x: Math.round(x + right - CONFIG.MENU_WIDTH), y: Math.round(y + bottom) };
     const area = screen.getDisplayMatching({
       ...wanted,
-      width: MENU_WIDTH,
-      height: MENU_HEIGHT,
+      width: CONFIG.MENU_WIDTH,
+      height: CONFIG.MENU_HEIGHT,
     }).workArea;
     popup.setBounds({
-      x: Math.min(Math.max(wanted.x, area.x), area.x + area.width - MENU_WIDTH),
-      y: Math.min(wanted.y, area.y + area.height - MENU_HEIGHT),
-      width: MENU_WIDTH,
-      height: MENU_HEIGHT,
+      x: Math.min(Math.max(wanted.x, area.x), area.x + area.width - CONFIG.MENU_WIDTH),
+      y: Math.min(wanted.y, area.y + area.height - CONFIG.MENU_HEIGHT),
+      width: CONFIG.MENU_WIDTH,
+      height: CONFIG.MENU_HEIGHT,
     });
     popup.show();
     setOpen(true);

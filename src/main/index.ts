@@ -1,35 +1,17 @@
 import { join } from 'path';
 import { readFileSync, writeFileSync } from 'fs';
-import { app, shell, screen, BrowserWindow, WebContentsView, ipcMain, nativeTheme } from 'electron';
-import { electronApp, optimizer, is } from '@electron-toolkit/utils';
+import { app, screen, BrowserWindow, WebContentsView, ipcMain, nativeTheme } from 'electron';
+import { electronApp, optimizer } from '@electron-toolkit/utils';
+import CONFIG from '../constants/config';
 import icon from '../../resources/icon.png?asset';
-import { setupPermissions } from './permissions';
-import { createPermissionsMenu } from './permissionsMenu';
+import { setupPermissions } from './settings/permissions/permissions';
+import { setupOthers } from './settings/others';
+import { setupNotifications } from './notifications';
+import { createPermissionsMenu } from './settings/permissions/permissionsMenu';
+import { createPermissionPrompt } from './settings/permissions/permissionPrompt';
+import { focusWindow, isAppUrl, loadPage, openExternally } from './utils';
 
 type WindowState = Electron.Rectangle & { maximized: boolean };
-
-const APP_URL = 'https://uncs.info/';
-const APP_DOMAINS = ['uncs.info', 'uncs.vip'];
-const TITLE_BAR_COLOR = '#202020';
-const CUSTOM_TITLE_BAR = process.platform === 'win32';
-const TITLE_BAR_HEIGHT = CUSTOM_TITLE_BAR ? 32 : 0;
-
-function isAppUrl(url: string): boolean {
-  try {
-    const { protocol, hostname } = new URL(url);
-    if (['about:', 'blob:', 'data:'].includes(protocol)) return true;
-    return (
-      ['http:', 'https:'].includes(protocol) &&
-      APP_DOMAINS.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`))
-    );
-  } catch {
-    return false;
-  }
-}
-
-function openExternally(url: string): void {
-  if (/^(https?|mailto|tel):/i.test(url)) shell.openExternal(url);
-}
 
 function stateFile(): string {
   return join(app.getPath('userData'), 'window-state.json');
@@ -52,7 +34,7 @@ function readWindowState(): Partial<WindowState> {
   }
 }
 
-function createWindow(): void {
+function createWindow(): BrowserWindow {
   const { maximized, ...bounds } = readWindowState();
   const mainWindow = new BrowserWindow({
     title: 'UNCS',
@@ -64,13 +46,13 @@ function createWindow(): void {
     backgroundColor: '#ffffff',
     autoHideMenuBar: true,
     icon,
-    ...(CUSTOM_TITLE_BAR
+    ...(CONFIG.CUSTOM_TITLE_BAR
       ? {
           titleBarStyle: 'hidden' as const,
           titleBarOverlay: {
-            color: TITLE_BAR_COLOR,
+            color: CONFIG.TITLE_BAR_COLOR,
             symbolColor: '#ffffff',
-            height: TITLE_BAR_HEIGHT,
+            height: CONFIG.TITLE_BAR_HEIGHT,
           },
         }
       : {}),
@@ -89,13 +71,19 @@ function createWindow(): void {
   });
   const site = new WebContentsView({
     webPreferences: {
+      preload: join(__dirname, '../preload/site.js'),
       sandbox: true,
     },
   });
   mainWindow.contentView.addChildView(site);
   const layout = (): void => {
     const { width, height } = mainWindow.contentView.getBounds();
-    site.setBounds({ x: 0, y: TITLE_BAR_HEIGHT, width, height: height - TITLE_BAR_HEIGHT });
+    site.setBounds({
+      x: 0,
+      y: CONFIG.TITLE_BAR_HEIGHT,
+      width,
+      height: height - CONFIG.TITLE_BAR_HEIGHT,
+    });
   };
   layout();
   mainWindow.contentView.on('bounds-changed', layout);
@@ -116,10 +104,15 @@ function createWindow(): void {
   site.webContents.debugger.sendCommand('Emulation.setEmulatedMedia', {
     features: [{ name: 'prefers-color-scheme', value: 'light' }],
   });
-  const permissions = setupPermissions(site.webContents);
-  site.webContents.loadURL(APP_URL);
-  if (!CUSTOM_TITLE_BAR) return;
-  const openMenu = createPermissionsMenu(mainWindow, permissions);
+  const permissions = setupPermissions(
+    site.webContents,
+    createPermissionPrompt(mainWindow, site.webContents),
+  );
+  const others = setupOthers();
+  setupNotifications(mainWindow, site.webContents, permissions, others, isAppUrl);
+  site.webContents.loadURL(CONFIG.APP_URL);
+  if (!CONFIG.CUSTOM_TITLE_BAR) return mainWindow;
+  const openMenu = createPermissionsMenu(mainWindow, permissions, others);
   ipcMain.removeAllListeners('open-menu');
   ipcMain.on('open-menu', (event, right, bottom) => {
     if (
@@ -130,23 +123,30 @@ function createWindow(): void {
       openMenu(right, bottom);
     }
   });
-  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-    mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL']);
-  } else {
-    mainWindow.loadFile(join(__dirname, '../renderer/index.html'));
-  }
+  loadPage(mainWindow.webContents, 'index.html');
+  return mainWindow;
 }
 
+const hasLock = app.requestSingleInstanceLock();
+let appWindow: BrowserWindow | null = null;
+
+if (!hasLock) app.quit();
+
+app.on('second-instance', () => {
+  if (appWindow && !appWindow.isDestroyed()) focusWindow(appWindow);
+});
+
 app.whenReady().then(() => {
+  if (!hasLock) return;
   electronApp.setAppUserModelId('com.uncs.electron.app');
   nativeTheme.themeSource = 'dark';
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window);
   });
   ipcMain.on('ping', () => console.log('pong'));
-  createWindow();
+  appWindow = createWindow();
   app.on('activate', function () {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    if (BrowserWindow.getAllWindows().length === 0) appWindow = createWindow();
   });
 });
 

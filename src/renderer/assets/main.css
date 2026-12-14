@@ -16,7 +16,9 @@ body {
   padding-left: 12px;
   background: #202020;
   color: #fff;
-  font: 12px 'Segoe UI', sans-serif;
+  font:
+    12px 'Segoe UI',
+    sans-serif;
   user-select: none;
   -webkit-app-region: drag;
 }
@@ -26,14 +28,24 @@ body {
   height: 16px;
 }
 
+.actions {
+  display: flex;
+  margin-left: auto;
+}
+
+.divider {
+  width: 1px;
+  height: 16px;
+  margin-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px);
+  background: rgba(255, 255, 255, 0.25);
+}
+
 .menu {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 46px;
   height: 32px;
-  margin-left: auto;
-  margin-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
   padding: 0;
   border: 0;
   background: transparent;

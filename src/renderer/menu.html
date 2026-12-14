@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8" />
-    <title>Permissions</title>
+    <title>Settings</title>
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
@@ -11,7 +11,8 @@
   </head>
 
   <body>
-    <div class="menu" role="menu">
+    <div class="menu" role="menu" aria-label="Settings">
+      <div class="heading" role="presentation">Permissions</div>
       <button class="item" role="menuitemcheckbox" data-key="notifications" type="button">
         <img src="./assets/menu/notifications.png" alt="" />
         <span>Notifications</span>
@@ -32,9 +33,15 @@
         <span>Sound</span>
         <span class="tick">✓</span>
       </button>
-      <div class="separator" role="separator"></div>
       <button class="item reset" role="menuitem" type="button">
         <span>Reset permissions</span>
+      </button>
+      <div class="separator" role="separator"></div>
+      <div class="heading" role="presentation">Others</div>
+      <button class="item" role="menuitemcheckbox" data-key="flashIcon" type="button">
+        <img src="./assets/menu/flash.png" alt="" />
+        <span>Flash icon</span>
+        <span class="tick">✓</span>
       </button>
     </div>
     <script type="module" src="./src/menu.ts"></script>

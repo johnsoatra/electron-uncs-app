@@ -1,0 +1,118 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  box-sizing: border-box;
+  padding: 10px;
+  color: #fff;
+  font:
+    13px 'Segoe UI',
+    sans-serif;
+  cursor: default;
+  user-select: none;
+}
+
+.prompt {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 14px 16px;
+  border: 1px solid #454545;
+  border-radius: 8px;
+  background: #2b2b2b;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  cursor: default;
+}
+
+.close:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.what {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 20px;
+  margin-top: 6px;
+  color: #e8eaed;
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+}
+
+.icon[hidden] {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.actions button {
+  min-width: 76px;
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 16px;
+  font: inherit;
+  cursor: default;
+}
+
+.allow {
+  border: 1px solid #8ab4f8;
+  background: #8ab4f8;
+  color: #202124;
+  font-weight: 600;
+}
+
+.allow:hover {
+  background: #a1c2fa;
+}
+
+.block {
+  border: 1px solid #5f6368;
+  background: transparent;
+  color: #8ab4f8;
+}
+
+.block:hover {
+  background: rgba(138, 180, 248, 0.1);
+}
+
+button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
