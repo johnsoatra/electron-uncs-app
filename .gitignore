@@ -16,3 +16,9 @@ coverage
 *.pem
 *.key
 .idea
+
+# Re-include dirs the monorepo root .gitignore excludes (**/build, **/assets)
+!/build/
+!/src/renderer/assets/
+# Re-include the lockfile (root .gitignore excludes package-lock.json)
+!/package-lock.json
