@@ -63,12 +63,8 @@ export function createPermissionsMenu(
   listen('permissions:toggle', (key) => {
     if (PERMISSION_KEYS.includes(key as keyof Permissions)) store.toggle(key as keyof Permissions);
     else if (OTHER_KEYS.includes(key as keyof Others)) others.toggle(key as keyof Others);
-    hide(true);
   });
-  listen('permissions:reset', () => {
-    store.reset();
-    hide(true);
-  });
+  listen('permissions:reset', () => store.reset());
   listen('permissions:close', () => hide(true));
   popup.on('blur', () => hide());
   mainWindow.on('move', () => hide());

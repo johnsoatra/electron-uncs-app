@@ -1,3 +1,8 @@
+:root {
+  --caption-hover: rgba(255, 255, 255, 0.134);
+  --caption-pressed: rgba(255, 255, 255, 0.26);
+}
+
 html,
 body {
   height: 100%;
@@ -16,6 +21,7 @@ body {
 }
 
 .menu {
+  position: relative;
   box-sizing: border-box;
   height: 100%;
   padding: 4px;
@@ -61,7 +67,48 @@ body {
 }
 
 .reset {
-  padding-left: 40px;
+  width: auto;
+  height: 34px;
+  margin: 2px 0 8px 40px;
+  padding: 0 16px;
+  border: 1px solid #047db7;
+  border-radius: 17px;
+  color: #a8c7fa;
+}
+
+.reset:hover {
+  background: var(--caption-hover);
+}
+
+.reset:active {
+  background: var(--caption-pressed);
+}
+
+.close {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #c4c4c4;
+  cursor: default;
+}
+
+.close:hover,
+.close:focus-visible {
+  outline: 0;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.close:active {
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .tick {

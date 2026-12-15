@@ -15,12 +15,17 @@ window.permissionsMenu.onState((state) => {
 
 items.forEach((item) => {
   item.addEventListener('mouseenter', () => item.focus());
+  item.addEventListener('mouseleave', () => item.blur());
   item.addEventListener('click', () => {
     const key = item.dataset.key;
     if (key) window.permissionsMenu.toggle(key);
     else window.permissionsMenu.reset();
   });
 });
+
+(document.getElementById('close') as HTMLButtonElement)?.addEventListener('click', () =>
+  window.permissionsMenu.close(),
+);
 
 document.addEventListener('keydown', (event) => {
   const index = items.indexOf(document.activeElement as HTMLButtonElement);
