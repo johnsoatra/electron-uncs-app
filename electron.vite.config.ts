@@ -1,8 +1,16 @@
+import { readFileSync } from 'fs';
 import { resolve } from 'path';
+import { parseEnv } from 'util';
 import { defineConfig } from 'electron-vite';
 
+const env = parseEnv(readFileSync(resolve('.env'), 'utf8'));
+
 export default defineConfig({
-  main: {},
+  main: {
+    define: Object.fromEntries(
+      Object.entries(env).map(([key, value]) => [`process.env.${key}`, JSON.stringify(value)]),
+    ),
+  },
   preload: {
     build: {
       rollupOptions: {

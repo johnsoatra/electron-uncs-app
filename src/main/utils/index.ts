@@ -1,7 +1,7 @@
 import { join } from 'path';
 import { BrowserWindow, shell, WebContents } from 'electron';
 import { is } from '@electron-toolkit/utils';
-import CONFIG from '../../constants/config';
+import ENV from '../../constants/env';
 
 export function focusWindow(window: BrowserWindow): void {
   if (window.isMinimized()) window.restore();
@@ -23,7 +23,7 @@ export function isAppUrl(url: string): boolean {
     if (['about:', 'blob:', 'data:'].includes(protocol)) return true;
     return (
       ['http:', 'https:'].includes(protocol) &&
-      CONFIG.APP_DOMAINS.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`))
+      ENV.APP_DOMAINS.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`))
     );
   } catch {
     return false;

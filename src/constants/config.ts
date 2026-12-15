@@ -1,8 +1,6 @@
 const CUSTOM_TITLE_BAR = process.platform === 'win32';
 
 const CONFIG = {
-  APP_URL: 'https://uncs.info/',
-  APP_DOMAINS: ['uncs.info', 'uncs.vip'],
   TITLE_BAR_COLOR: '#202020',
   CUSTOM_TITLE_BAR,
   TITLE_BAR_HEIGHT: CUSTOM_TITLE_BAR ? 32 : 0,

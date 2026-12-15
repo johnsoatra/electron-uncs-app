@@ -2,6 +2,7 @@ import { join } from 'path';
 import { readFileSync, writeFileSync } from 'fs';
 import { app, screen, BrowserWindow, WebContentsView, ipcMain, nativeTheme } from 'electron';
 import { electronApp, optimizer } from '@electron-toolkit/utils';
+import ENV from '../constants/env';
 import CONFIG from '../constants/config';
 import icon from '../../resources/icon.png?asset';
 import { setupPermissions } from './settings/permissions/permissions';
@@ -111,7 +112,7 @@ function createWindow(): BrowserWindow {
   );
   const others = setupOthers();
   setupNotifications(mainWindow, site.webContents, permissions, others, isAppUrl);
-  site.webContents.loadURL(CONFIG.APP_URL);
+  site.webContents.loadURL(ENV.APP_URL);
   if (!CONFIG.CUSTOM_TITLE_BAR) return mainWindow;
   const openMenu = createPermissionsMenu(mainWindow, permissions, others);
   ipcMain.removeAllListeners('open-menu');
